@@ -1,0 +1,40 @@
+-- Tabela de Usuários (Cuidadores, Família e Admins)
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    full_name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    role TEXT CHECK (role IN ('admin', 'caregiver', 'family')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Tabela de Pacientes
+CREATE TABLE patients (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL,
+    address TEXT,
+    latitude DOUBLE PRECISION, -- Para o Geofencing
+    longitude DOUBLE PRECISION, -- Para o Geofencing
+    medical_history TEXT,
+    emergency_contact TEXT
+);
+
+-- Tabela de Visitas (Escalas e Check-ins)
+CREATE TABLE visits (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID REFERENCES patients(id),
+    caregiver_id UUID REFERENCES users(id),
+    scheduled_start TIMESTAMP WITH TIME ZONE,
+    check_in_time TIMESTAMP WITH TIME ZONE,
+    check_out_time TIMESTAMP WITH TIME ZONE,
+    status TEXT DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'in_progress', 'completed', 'missed'))
+);
+
+-- Tabela de Registros de Saúde (Evolução Diária)
+CREATE TABLE health_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    visit_id UUID REFERENCES visits(id),
+    vitals JSONB, -- Ex: {"temp": 36.5, "pressure": "12/8"}
+    notes TEXT,
+    photo_url TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
